@@ -152,14 +152,23 @@ firing `generate_lead`:
 | `enquiry_form` | The `#waitlist` enquiry form on the homepage |
 | `referral` | The referral form on `for-referrers.html` |
 
-An event parameter is invisible in GA4 reports until it is registered. Do it
-once:
-**Admin → Custom definitions → Create custom dimension**, name `lead_type`,
-scope **Event**, event parameter `lead_type`. After that `generate_lead` can be
-broken down by which path produced it.
+An event parameter is invisible in GA4 reports until it is registered.
+**Done 1 September 2026** — the `lead_type` custom dimension exists (Event
+scope, parameter `lead_type`), so `generate_lead` can now be broken down by
+which path produced it.
 
-Note this is not retroactive — GA4 only applies a custom dimension to data
-collected after it is created, so the split starts from the day you add it.
+To rebuild it: **Admin → Data display → Custom definitions → Create custom
+dimension**, name `lead_type`, scope **Event**, event parameter `lead_type`.
+The parameter won't be in the dropdown until it has been seen in live data —
+type it in by hand rather than waiting for it to appear.
+
+Note this is **not retroactive**. GA4 only applies a custom dimension to data
+collected after it is created, so the split starts from 1 September 2026 and
+nothing before that date can be broken down.
+
+`generate_lead` was confirmed marked as a key event on the same date. If the
+Home card reads **Key events 0**, that is the count in the window, not a
+configuration problem — it means nobody has converted yet.
 
 **The event names still say `waitlist`** even though the visible copy now says
 "enquiry". That's deliberate — renaming them would split the GA4 history into
