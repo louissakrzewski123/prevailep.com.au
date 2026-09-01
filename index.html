@@ -25,7 +25,7 @@
   <!-- Open Graph / social sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Prevail Exercise Physiology" />
-  <meta property="og:description" content="Exercise physiology that meets you where you are — at home, in the community or via telehealth. Now taking waitlist enquiries." />
+  <meta property="og:description" content="Exercise physiology that meets you where you are — at home, in the community or via telehealth. Book a free 15-minute intro call." />
   <meta property="og:url" content="https://prevailep.com.au/" />
   <meta property="og:image" content="https://prevailep.com.au/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -176,7 +176,7 @@
           <li><a href="#funding">Funding</a></li>
           <li><a href="#check">Check my funding</a></li>
           <li><a href="for-referrers.html">For referrers</a></li>
-          <li><a class="btn btn-primary btn-sm" href="#waitlist">Join the waitlist</a></li>
+          <li><a class="btn btn-primary btn-sm" href="booking.html">Book a free chat</a></li>
         </ul>
       </nav>
     </div>
@@ -192,8 +192,8 @@
           <h1>Exercise physiology that meets you where you are.</h1>
           <p class="lead">Prevail is a solo Accredited Exercise Physiology practice helping people living with disability, injury and complex health needs build strength, confidence and independence — at home, in the community, or via telehealth.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
-            <a class="btn btn-ghost" href="booking.html">Book a free 15-min chat</a>
+            <a class="btn btn-primary" href="booking.html">Book a free 15-min chat</a>
+            <a class="btn btn-ghost" href="#waitlist">Send an enquiry instead</a>
           </div>
           <p class="hero-trust">Now accepting enquiries · ESSA-accredited AEP · NDIS, Medicare, DVA &amp; private · Mobile &amp; telehealth</p>
         </div>
@@ -324,12 +324,12 @@
         <ol class="steps">
           <li class="step">
             <span class="step-num">1</span>
-            <h3>Join the waitlist</h3>
-            <p>Tell me a little about you and how I can help. Two minutes, no obligation.</p>
+            <h3>Book a free chat</h3>
+            <p>Pick a time that suits you — or send an enquiry if you'd rather write first. Two minutes, no obligation.</p>
           </li>
           <li class="step">
             <span class="step-num">2</span>
-            <h3>Free intro chat</h3>
+            <h3>We talk it through</h3>
             <p>A relaxed call to make sure I'm the right fit for your goals and needs.</p>
           </li>
           <li class="step">
@@ -415,7 +415,7 @@
           <p class="section-eyebrow">About</p>
           <h2>Hi, I'm Louis — the AEP behind Prevail</h2>
           <p>I started Prevail to offer something I felt was missing: unhurried, genuinely individualised exercise physiology for people with complex needs. I work with clients living with conditions like cerebral palsy, acquired brain injury, epilepsy, autism and mental health challenges — and I care as much about how you <em>feel</em> as what you can measure.</p>
-          <p>As a solo practice, I keep my caseload deliberately small so every client gets my full attention. That's also why I'm running a waitlist right now — so I can bring new clients on properly, not just quickly.</p>
+          <p>As a solo practice, I keep my caseload deliberately small so every client gets my full attention. That does mean I take new clients on carefully rather than quickly — which is exactly what the intro call is for: we both get to work out whether I'm the right fit before anyone commits to anything.</p>
           <ul class="creds">
             <li>ESSA-Accredited Exercise Physiologist (AEP)</li>
             <li>Works with NDIS (self- &amp; plan-managed), Medicare, DVA &amp; private clients</li>
@@ -460,7 +460,7 @@
 
     <!-- ===================== FUNDING CHECKER =====================
          Renders from checker.js. Collects nothing and sends nothing —
-         the answers only ever pre-fill the waitlist form further down
+         the answers only ever pre-fill the enquiry form further down
          the page. Deliberately NOT a document upload: NDIS plans are
          health information under the Privacy Act, and a static site is
          the wrong place to receive them. -->
@@ -485,7 +485,7 @@
             <p><strong>DVA:</strong> yes, with a D904 referral from your GP.</p>
             <p><strong>WorkCover:</strong> usually, once your claim is approved.</p>
             <p><strong>Private:</strong> yes — no referral, start whenever you like.</p>
-            <p><a class="btn btn-primary" href="#waitlist">Join the waitlist</a></p>
+            <p><a class="btn btn-primary" href="booking.html">Book a free 15-min chat</a></p>
           </div>
         </noscript>
       </div>
@@ -539,24 +539,26 @@
       </div>
     </section>
 
-    <!-- ===================== WAITLIST ===================== -->
+    <!-- ===================== ENQUIRY ===================== -->
     <section class="section section-tint" id="waitlist">
       <div class="container narrow">
         <div class="section-head">
-          <p class="section-eyebrow">Take the first step</p>
-          <h2>Join the waitlist</h2>
-          <p class="section-intro">Tell me a little about you and how I can help. I'll be in touch as soon as a spot opens — no obligation, no pressure.</p>
-          <p class="section-intro">Would rather just talk it through first? <a href="booking.html">Book a free 15-minute chat</a> — pick a time that suits you, no forms beyond your name and number.</p>
+          <p class="section-eyebrow">Prefer to write?</p>
+          <h2>Send an enquiry</h2>
+          <p class="section-intro">Tell me a little about you and how I can help, and I'll come back to you personally — usually within a couple of business days. No obligation, no pressure.</p>
+          <p class="section-intro">If you'd rather just talk it through, <a href="booking.html">book a free 15-minute chat</a> — pick a time that suits you, no forms beyond your name and number.</p>
         </div>
 
         <form id="waitlist-form" class="waitlist-form" novalidate
               data-w3form
               data-event="waitlist"
               data-segments="enquiring_as,funding"
-              data-success="Thank you — you're on the waitlist. I'll be in touch as soon as a spot opens.">
+              data-success="Thank you — your enquiry has been sent. I'll come back to you personally, usually within a couple of business days."
+              data-success-cta="Book a free 15-min chat"
+              data-success-cta-href="booking.html">
           <!-- Web3Forms config -->
           <input type="hidden" name="access_key" value="93210d81-c28c-47c1-9651-b04172fda6cb" />
-          <input type="hidden" name="subject" value="New Prevail waitlist enquiry" />
+          <input type="hidden" name="subject" value="New Prevail website enquiry" />
           <input type="hidden" name="from_name" value="Prevail EP Website" />
           <!-- Honeypot spam trap (leave empty) -->
           <input type="checkbox" name="botcheck" class="visually-hidden" style="display:none" tabindex="-1" autocomplete="off" />
@@ -624,7 +626,7 @@
             </label>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block" id="wf-submit">Join the waitlist</button>
+          <button type="submit" class="btn btn-primary btn-block" id="wf-submit">Send enquiry</button>
 
           <p class="form-note">Your details are used only to respond to your enquiry and are handled in line with our <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. I never sell or share your information.</p>
 
@@ -660,7 +662,7 @@
           <li><a href="tel:+61400111299">0400 111 299</a></li>
           <li><a href="mailto:hello@prevailep.com.au">hello@prevailep.com.au</a></li>
           <li><a href="booking.html">Book a free 15-min chat</a></li>
-          <li><a href="#waitlist">Join the waitlist</a></li>
+          <li><a href="#waitlist">Send an enquiry</a></li>
           <li><a href="for-referrers.html">For support coordinators</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
         </ul>

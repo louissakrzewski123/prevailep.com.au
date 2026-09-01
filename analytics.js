@@ -80,6 +80,11 @@
       track("contact_click", { method: "email", link_location: placement(a) });
     } else if (href.indexOf("#waitlist") !== -1) {
       track("waitlist_cta_click", { link_location: placement(a), link_text: label(a) });
+    } else if (href.indexOf("booking.html") !== -1) {
+      // The primary CTA since 1 Sep 2026. Without this the booking funnel has
+      // no top: you can see slots picked and calls booked, but not how many
+      // people set out to book in the first place, or from which section.
+      track("booking_cta_click", { link_location: placement(a), link_text: label(a) });
     }
   }, true);
 
@@ -112,6 +117,10 @@
   document.addEventListener("prevail:waitlist-success", function (e) {
     var d = (e && e.detail) || {};
     track("generate_lead", {
+      // Both contact paths fire generate_lead, so this is what tells them
+      // apart in GA4. Booked intro calls send lead_type "intro_call".
+      // Needs a custom dimension on `lead_type` to show up in reports.
+      lead_type: "enquiry_form",
       enquiring_as: d.enquiring_as || "not specified",
       funding: d.funding || "not specified"
     });

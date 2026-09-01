@@ -181,7 +181,7 @@
   if (!days.length) {
     strip.innerHTML = '<p class="slot-empty">No times are showing for the next few weeks. Give me a call on ' +
       '<a href="tel:+61400111299">0400&nbsp;111&nbsp;299</a> or ' +
-      '<a href="index.html#waitlist">join the waitlist</a> and I\'ll come to you.</p>';
+      '<a href="index.html#waitlist">send an enquiry</a> and I\'ll come to you.</p>';
     if (slotWrap) { slotWrap.hidden = true; }
     return;
   }

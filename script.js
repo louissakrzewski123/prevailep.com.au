@@ -130,6 +130,21 @@
           form.reset();
           statusEl.className = "form-status success";
           statusEl.textContent = successMsg;
+
+          // Optional follow-on link, so a successful enquiry doesn't dead-end
+          // at "thanks" — this is the moment intent is highest. Built with
+          // createElement rather than innerHTML so the attribute can never
+          // inject markup. Both attributes must be present or nothing renders.
+          var ctaLabel = form.getAttribute("data-success-cta");
+          var ctaHref = form.getAttribute("data-success-cta-href");
+          if (ctaLabel && ctaHref) {
+            var cta = document.createElement("a");
+            cta.className = "btn btn-primary form-status-cta";
+            cta.href = ctaHref;
+            cta.textContent = ctaLabel;
+            statusEl.appendChild(cta);
+          }
+
           statusEl.setAttribute("tabindex", "-1");
           statusEl.focus();
 

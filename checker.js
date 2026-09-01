@@ -172,7 +172,7 @@
         "<p><strong>You're a veteran with a DVA card</strong> → DVA, with a D904 referral from your GP.</p>" +
         "<p><strong>You were injured at work and have an open claim</strong> → WorkCover.</p>" +
         "<p><strong>None of the above</strong> → private. No referral needed, and you can start whenever you like.</p>" +
-        "<p>Still stuck? That's genuinely fine — put it in the waitlist form and I'll work it out with you. Sorting out funding is part of the job.</p>"
+        "<p>Still stuck? That's genuinely fine — put it in the enquiry form and I'll work it out with you. Sorting out funding is part of the job.</p>"
     }
   };
 
@@ -260,8 +260,8 @@
     }
     html +=   '<div class="verdict-detail">' + r.body + '</div>';
     html +=   '<div class="verdict-actions">' +
-                '<a class="btn btn-primary" href="#waitlist" data-prefill>Join the waitlist</a>' +
-                '<a class="btn btn-ghost" href="booking.html">Book a free 15-min chat</a>' +
+                '<a class="btn btn-primary" href="booking.html">Book a free 15-min chat</a>' +
+                '<a class="btn btn-ghost" href="#waitlist" data-prefill>Send an enquiry</a>' +
               '</div>';
     html +=   '<button type="button" class="checker-back" data-restart>← Start over</button>';
     html +=   '<p class="checker-disclaimer">This is general information to help you get oriented, not financial or clinical advice. Funding rules change and every plan is different — always check your own plan or ask your plan manager, and I\'m happy to help you do that.</p>';

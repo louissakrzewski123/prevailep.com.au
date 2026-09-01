@@ -20,10 +20,10 @@ Internal notes. This file lives in `.github/` so GitHub Pages does **not** publi
 
 | File | What it is |
 |------|------------|
-| `index.html` | The homepage (hero, services, funding, FAQ, waitlist) |
+| `index.html` | The homepage (hero, services, funding, FAQ, enquiry form) |
 | `privacy.html` | Privacy policy page |
 | `styles.css` | All the styling / design |
-| `script.js` | Mobile menu + waitlist form logic |
+| `script.js` | Mobile menu + enquiry/referral form logic, incl. the success-message CTA |
 | `analytics.js` | Google Analytics 4 + conversion tracking. Live on `G-2R5DVDM991` |
 | `favicon.svg`, `apple-touch-icon.png` | Browser tab + phone icons |
 | `og-image.png` | Preview image shown when the link is shared |
@@ -76,7 +76,8 @@ them breaks mail, not Pages, and vice versa.
 | `TXT` | *(blank)* | `google-site-verification=...` | Proves domain ownership |
 
 See **Email authentication** below for the SPF, DKIM and DMARC records that
-still need adding.
+still need adding, and **Reading an MXToolbox report** for which of the
+warnings those clear.
 
 ---
 
@@ -125,14 +126,45 @@ Page views and scrolling come free with GA4. On top of that:
 
 | Event | Fires when |
 |-------|-----------|
-| `generate_lead` | **The conversion.** Waitlist form submitted successfully |
-| `waitlist_start` | Someone starts typing in the form — the gap to `generate_lead` is your drop-off |
+| `generate_lead` | **The conversion.** Enquiry form submitted successfully |
+| `booking_cta_click` | Any link to `booking.html` — the **primary** CTA, tagged with which section it came from |
+| `booking_slot_selected` | A time was picked on the booking page |
+| `booking_error` | The booking round-trip failed |
+| `waitlist_start` | Someone starts typing in the enquiry form — the gap to `generate_lead` is your drop-off |
 | `waitlist_error` | Form failed (`validation` or `network`) |
-| `waitlist_cta_click` | Any "Join the waitlist" button, tagged with which section it was in |
+| `waitlist_cta_click` | Any link to `#waitlist`, tagged with which section it was in |
 | `contact_click` | Phone or email link tapped |
 | `faq_open` | An FAQ opened, with the question — tells you what people are worried about |
 
 **Mark the conversion:** in GA4, **Admin → Events**, find `generate_lead` and toggle **Mark as key event**. Without this it's just a number in a list; with it, it becomes the metric every report can be measured against.
+
+**There is no separate booking conversion to mark.** A booked intro call fires
+`generate_lead` too — the same event as the enquiry form. Marking
+`generate_lead` therefore already counts both paths, and there is nothing else
+to switch on.
+
+**Telling them apart needs `lead_type`.** There are in fact three paths, all
+firing `generate_lead`:
+
+| `lead_type` | Fired by |
+|---|---|
+| `intro_call` | A booked call on `booking.html` |
+| `enquiry_form` | The `#waitlist` enquiry form on the homepage |
+| `referral` | The referral form on `for-referrers.html` |
+
+An event parameter is invisible in GA4 reports until it is registered. Do it
+once:
+**Admin → Custom definitions → Create custom dimension**, name `lead_type`,
+scope **Event**, event parameter `lead_type`. After that `generate_lead` can be
+broken down by which path produced it.
+
+Note this is not retroactive — GA4 only applies a custom dimension to data
+collected after it is created, so the split starts from the day you add it.
+
+**The event names still say `waitlist`** even though the visible copy now says
+"enquiry". That's deliberate — renaming them would split the GA4 history into
+before-and-after series that can't be compared. The names are internal; only
+the copy changed.
 
 ### Privacy choices baked in
 
@@ -158,32 +190,103 @@ Correct — Australian privacy law doesn't require one, and the Privacy Act is s
 
 ## Email authentication (SPF, DKIM, DMARC)
 
-**Status: not done.** Mail is delivered to Workspace, but the domain does not
-yet prove that mail *sent from it* is genuine. Unauthenticated mail from a new
+**Status: all three published 31 August 2026.** SPF, DKIM and DMARC are live
+and resolving on both Cloudflare and Google's public resolvers. The domain now
+proves that mail sent from it is genuine. Unauthenticated mail from a new
 domain with no sending reputation is the textbook spam profile, and the people
 this site is built to reach — GPs, support coordinators, plan managers — sit
 behind exactly the corporate filters that act on it. Nothing bounces; it just
 silently lands in Junk, so you never learn it happened.
 
+Published on **31 August 2026** and confirmed resolving through a public
+resolver the same day:
+
+```
+v=spf1 include:_spf.google.com ~all
+v=DMARC1; p=none; rua=mailto:hello+dmarc@prevailep.com.au
+```
+
+DKIM was generated in Google Admin (2048-bit, `google` prefix) and published to
+`google._domainkey`. The value is 410 characters, over the 255-character DNS
+string limit — VentraIP split it into two quoted strings automatically, which is
+correct and resolvers rejoin them. The published record was verified
+byte-identical to what Google generated.
+
+See *Reading an MXToolbox report* below for which of the remaining warnings are
+real.
+
 All three go in VIPControl → DNS Hosting. Remember the blank-Hostname quirk above.
 
-| Type | Hostname | Value |
-|------|----------|-------|
-| `TXT` | *(blank)* | `v=spf1 include:_spf.google.com ~all` |
-| `TXT` | `google._domainkey` | *(generated — see below)* |
-| `TXT` | `_dmarc` | `v=DMARC1; p=none; rua=mailto:hello@prevailep.com.au` |
+| Type | Hostname | Value | Status |
+|------|----------|-------|--------|
+| `TXT` | *(blank)* | `v=spf1 include:_spf.google.com ~all` | **live** |
+| `TXT` | `google._domainkey` | *(generated — see below)* | **live** |
+| `TXT` | `_dmarc` | `v=DMARC1; p=none; rua=mailto:hello+dmarc@prevailep.com.au` | **live** |
 
-**DKIM needs generating first.** Google Admin → Apps → Google Workspace → Gmail
-→ *Authenticate email*. Generate the record, publish the TXT it gives you, wait
-for propagation, then come back and click **Start authentication** — the key is
-inert until you do.
+### The order matters
 
-**DMARC starts at `p=none`** deliberately: it reports without rejecting
-anything, so a misconfigured SPF or DKIM can't take your mail offline while
-you're still checking. Once the reports show consistent passes, move to
-`p=quarantine`.
+Publish **SPF and DKIM first, DMARC last**. DMARC only tells receivers what to
+do when the other two fail, so publishing it against a domain that can't yet
+pass either is how you break your own mail.
 
-**To verify:**
+### SPF
+
+`v=spf1 include:_spf.google.com ~all` — one record, and it must stay one
+record. A domain with two `v=spf1` TXT records is a **permanent error** and
+fails outright; if you ever add another sender, edit this record rather than
+adding a second one.
+
+Web3Forms and Cal.com don't need an `include`. Both send from their own domains
+with `hello@` only as the reply-to, so they never claim to be you.
+
+`~all` (softfail) rather than `-all` is deliberate, and matches Google's own
+recommendation — it pairs with `p=none` below while you're still confirming
+nothing legitimate is being missed.
+
+SPF is capped at **10 DNS lookups** and fails hard when a record exceeds it.
+`_spf.google.com` currently inlines its IP ranges rather than nesting further
+includes, so this record spends **1** of the 10 — ample headroom if a mail
+service is ever added, but check the count before adding a second `include`.
+
+### DKIM
+
+**Needs generating first.** Google Admin → Apps → Google Workspace → Gmail →
+*Authenticate email*. Choose **2048-bit**, generate the record, publish the TXT
+it gives you at `google._domainkey`, wait for propagation, then come back and
+click **Start authentication**.
+
+That last click is the step everyone misses — **the key is inert until you do
+it**, and DNS looks completely correct in the meantime. If mail still shows
+`dkim=none` a day later, this is why.
+
+The generated value is long (~400 characters) and VentraIP may reject it as a
+single string. If it does, split it into quoted chunks under 255 characters —
+`"p=MIIBIjANBg..." "...rest"` — which DNS concatenates back together.
+
+### DMARC
+
+`v=DMARC1; p=none; rua=mailto:hello+dmarc@prevailep.com.au`
+
+**`p=none` is deliberate**: it reports without acting on anything, so a
+misconfigured SPF or DKIM can't take your mail offline while you're still
+checking. Leave it there for **at least two weeks**, confirm the reports show
+consistent passes, then move to `p=quarantine` and eventually `p=reject`.
+MXToolbox flags `p=none` as an error on principle — it's a correct starting
+state, not a fault.
+
+**Reports go to a subaddress, not to `hello@` directly.** Aggregate reports are
+gzipped XML, arrive daily from every provider that receives your mail, and are
+unreadable without a parser — pointed at the inbox you actually watch they are
+pure noise. `hello+dmarc@` is still the same Workspace mailbox, so it needs no
+extra DNS authorisation, and one Gmail filter (`to:hello+dmarc@` → skip inbox,
+apply label) keeps them out of the way.
+
+If you'd rather read them than archive them, **dmarcian** and **Postmark DMARC
+Digests** both have free tiers that turn the XML into a weekly plain-English
+summary. Point `rua` at their address instead — that one *is* an external
+domain, so it needs their verification record published too.
+
+### To verify
 
 ```bash
 dig +short TXT prevailep.com.au
@@ -192,9 +295,45 @@ dig +short TXT _dmarc.prevailep.com.au
 ```
 
 Then send a test to both a Gmail and an Outlook/Hotmail address and check the
-message headers show `spf=pass`, `dkim=pass` and `dmarc=pass`. Header inspection
-is the only real confirmation — a published record that fails alignment looks
-identical to a working one from the DNS side.
+message headers show `spf=pass`, `dkim=pass` and `dmarc=pass`. Header
+inspection is the only real confirmation — a published record that fails
+alignment looks identical to a working one from the DNS side.
+
+---
+
+## Reading an MXToolbox report
+
+Email Health returns 9 problems for this domain today. Six are one underlying
+gap counted repeatedly, and three are not faults at all. Worth knowing which is
+which, so a clean-looking list isn't chased at the cost of the real work.
+
+| Reported | Verdict |
+|---|---|
+| No SPF Record found | **Real.** Fixed by the SPF record above |
+| No DMARC Record found *(×3 — once each under `dmarc`, `spf`, `mx`)* | **Real, counted three times.** One record clears all three |
+| Recommended to use a quarantine or reject policy *(×2)* | **Deferred, on purpose.** This is the BIMI prerequisite, not a defect. Start at `p=none`; revisit once reports are clean |
+| Reverse DNS does not match SMTP Banner — `smtp.google.com` | **Not yours to fix.** That's Google's outbound infrastructure. Every Workspace domain reports it. Ignore permanently |
+| Brand Logo not appearing in inboxes (BIMI) | **Not worth doing.** See below |
+| SOA Expire Value out of recommended range | **Cosmetic.** See below |
+
+**BIMI** puts your logo beside your name in the inbox. It needs DMARC at
+`p=quarantine` or `p=reject` with `pct=100`, an SVG Tiny PS logo on HTTPS, and
+— for Gmail and Apple Mail specifically — a **Verified Mark Certificate**,
+which runs to roughly US$1,000+ a year from DigiCert or Entrust and requires a
+registered trade mark. For a solo practice that is not a sensible spend.
+Revisit only if the trade mark exists for other reasons.
+
+**SOA Expire** is currently `604800` (7 days); the convention is 1–4 weeks, so
+it sits just under. Expire only governs how long a secondary nameserver keeps
+serving a zone after it has lost contact with the primary — at 7 days of total
+DNS outage the domain has much larger problems. It is set by VentraIP's DNS
+platform, not by any record you can add, so the only route is a support ticket.
+Low value; raise it only if you want the report to come back clean.
+
+**What "fixed" looks like:** after SPF, DKIM and DMARC are live, expect the
+report to show the two BIMI/quarantine notes, the Google reverse-DNS warning
+and the SOA warning, and nothing else. That is the correct end state — not
+zero.
 
 ---
 
@@ -202,11 +341,26 @@ identical to a working one from the DNS side.
 
 **Before driving any traffic to the site:**
 
-- [ ] **Publish SPF, DKIM and DMARC** — see *Email authentication* above. The
-      highest-value item on this list: every path through the site ends in you
-      emailing someone back.
+- [x] ~~**Publish SPF and DMARC**~~ — both live and resolving since
+      31 August 2026. Added in VIPControl → DNS Hosting.
+- [ ] **Send a test message and read the headers** — the only real
+      confirmation. Records resolving is necessary but not sufficient; a
+      published record that fails alignment looks identical from DNS.
+- [x] ~~**Publish DKIM**~~ — generated and published 31 August 2026.
+
+      **Admin console note for next time:** it must be reached as
+      `hello@prevailep.com.au`. The personal `louissakrzewski123@gmail.com`
+      that VIPControl and Chrome default to has no admin rights on the domain
+      and cannot see the page.
+- [ ] **Set `p=quarantine`** once DMARC reports have shown consistent passes
+      for a fortnight — diarise it for **mid-September 2026**. Left at
+      `p=none`, DMARC observes and never protects.
 - [ ] **Review Cal.com availability** — still on the default Mon–Fri 9am–5pm.
       Set it to hours you would genuinely take a call, in Australia/Brisbane.
+      **Now the highest-priority item on this list:** as of 1 September 2026 the
+      call is the site's primary CTA, so these hours are what most visitors act
+      on. A booking you have to withdraw from is a worse first impression than
+      no booking at all.
 
 **Content:**
 
@@ -286,6 +440,62 @@ radius and you'll find every one of them.
 **The suburb grid is illustrative, not exhaustive** — that's stated in the copy,
 which is what keeps the list from being a promise. The note under it invites
 people just outside to ask anyway, so a near-miss doesn't become a lost referral.
+
+---
+
+## The two contact paths
+
+There are two ways in, and **the free intro call is the primary one**. The
+enquiry form is the secondary path for people who would rather write than talk.
+Changed 1 September 2026; before that the waitlist was primary and the call was
+a ghost button beside it.
+
+**Why.** The two CTAs were previously the same visual weight, which made the
+visitor choose, and they contradicted each other — "join the waitlist" reads as
+*we're full, take a number*, while "book a chat" reads as *I'm available now*.
+Only one of those can be true. With capacity to take clients selectively, the
+call is the honest primary: it's the higher-intent action, and it's where the
+fit is actually decided.
+
+**Gating the call behind the form was considered and rejected.** The concern it
+addressed — strangers filling the calendar — is already handled by Cal.com's
+*Requires confirmation* (see step 5 below): a booking arrives as a request you
+approve, not a locked-in appointment. Gating it a second time would have added
+a manual "send them the link" step to every enquiry, made conversion depend on
+reply speed, and cost the high-intent path to prevent something that can't
+happen. The Cal booking form already collects enquirer type, phone and privacy
+consent, so a booking is not an anonymous slot grab either.
+
+**The scarcity framing is gone.** "As soon as a spot opens" and "I'm running a
+waitlist right now" both implied a full practice. They're replaced with
+selectivity — small caseload, taken on carefully, the intro call is where fit
+gets decided — which is true and is stronger positioning anyway. If you ever
+genuinely have no capacity, that copy has to change back rather than being left
+to imply something false.
+
+**What stayed put.** The section `id` is still `#waitlist`, the form is still
+`waitlist-form`, and the GA4 event is still `data-event="waitlist"` — so the
+analytics history stays continuous and old inbound links still land. Only the
+visible copy changed. Don't rename those to match the new wording unless you're
+willing to break the funnel comparison in GA4.
+
+**Where the paths are stated** — these must move together:
+
+| Where | What it is |
+|-------|-----------|
+| `index.html` nav + hero | Primary button → `booking.html` |
+| `index.html` "How it works" step 1 | "Book a free chat" |
+| `index.html` `#waitlist` section | "Send an enquiry" — eyebrow, `h2`, both intros, submit button |
+| `checker.js` verdict actions | Booking primary, enquiry ghost (keeps `data-prefill`) |
+| `booking.js` empty-state | Fallback copy when no slots render |
+| Footers, all pages | Both links, booking first |
+
+**The success message now carries the booking link.** A submitted enquiry used
+to dead-end at "thanks" — the moment intent is highest. `script.js` reads
+`data-success-cta` and `data-success-cta-href` off the form and appends a
+button, built with `createElement` rather than `innerHTML` so the attribute
+can't inject markup. Both attributes must be present or nothing renders. This
+does automatically what gating the call would have done by hand.
 
 ---
 

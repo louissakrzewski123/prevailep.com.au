@@ -247,6 +247,7 @@ em { font-style: italic; }
 .form-status { margin-top: 1rem; font-weight: 600; padding: 0; }
 .form-status.success { color: var(--brand-dark); background: var(--brand-tint); padding: .9rem 1rem; border-radius: var(--radius-sm); }
 .form-status.error { color: #922; background: #fdecea; padding: .9rem 1rem; border-radius: var(--radius-sm); }
+.form-status-cta { display: inline-block; margin-top: .85rem; font-weight: 600; }
 .field.invalid input, .field.invalid select { border-color: #c0553c; box-shadow: 0 0 0 4px #fbe7e2; }
 
 /* ---------- Footer ---------- */
