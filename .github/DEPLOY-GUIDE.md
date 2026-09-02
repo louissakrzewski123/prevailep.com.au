@@ -383,11 +383,10 @@ zero.
 
 **Sender identity:**
 
-- [ ] **Fix the From display name.** Mail from `hello@` goes out as
-      "louis Sakrewski-Hetherington" — missing the `z`, and a lowercase first
-      name. The site spells it **Sakrzewski**-Hetherington throughout. This is
-      the name every GP and support coordinator sees. Gmail, signed in as
-      `hello@`: **Settings → Accounts → "Send mail as" → edit info**.
+- [x] ~~**Fix the From display name**~~ — corrected 2 September 2026. It had
+      been going out as "louis Sakrewski-Hetherington", missing the `z`. Set in
+      Gmail under **Settings → Accounts → "Send mail as" → edit info**, signed
+      in as `hello@`.
 
 **Content:**
 
