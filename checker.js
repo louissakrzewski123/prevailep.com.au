@@ -29,6 +29,7 @@
       hint: "Pick the closest one — you can change it later, and \"not sure\" is a perfectly good answer.",
       options: [
         { value: "ndis",      icon: "◈", label: "NDIS",              sub: "I have an NDIS plan", next: "management" },
+        { value: "agedcare",  icon: "⌂", label: "Support at Home",   sub: "Aged care package", result: "agedcare" },
         { value: "medicare",  icon: "✚", label: "Medicare",          sub: "Through my GP", result: "medicare" },
         { value: "dva",       icon: "★", label: "DVA",               sub: "Veteran — Gold or White Card", result: "dva" },
         { value: "workcover", icon: "▤", label: "WorkCover",         sub: "Injured at work", result: "workcover" },
@@ -70,6 +71,15 @@
     '<p>Find the <strong>Capacity Building</strong> section and look for' +
     '<span class="quote">&ldquo;Improved Daily Living Skills&rdquo;</span>' +
     'Exercise physiology is funded from that budget. If there\'s money sitting there, you can spend it here.</p>';
+
+  // The category wording matters: Clinical supports carries the lowest
+  // participant contribution, and how the goal is described is what decides
+  // which category a service is funded from.
+  var CLINICAL_SUPPORTS =
+    '<h4>What to ask your care manager</h4>' +
+    '<p>Ask for exercise physiology under <strong>Clinical supports</strong>, described as' +
+    '<span class="quote">&ldquo;exercise prescribed to manage my condition and reduce falls risk&rdquo;</span>' +
+    'That is the category it is funded from, and it is the category with the lowest participant contribution.</p>';
 
   var RESULTS = {
     "ndis-self": {
@@ -116,6 +126,19 @@
         "<p><strong>2. The myplace participant portal.</strong> Your plan management type is shown alongside your budgets.</p>" +
         "<p><strong>3. Ask.</strong> Your support coordinator, LAC or plan manager will know instantly.</p>" +
         "<p>If it turns out you're <strong>self-managed or plan-managed</strong>, you can start with me straight away. If it's <strong>NDIA-managed</strong>, there's still a route — ask me and I'll walk you through it.</p>"
+    },
+
+    agedcare: {
+      tone: "yes",
+      funding: "Support at Home (aged care)",
+      title: "Yes — and there are two ways to arrange it.",
+      sub: "Exercise physiology is on the Support at Home service list as a Clinical support.",
+      lookup: CLINICAL_SUPPORTS,
+      body:
+        "<p><strong>If you self-manage your package,</strong> you can choose me directly as a third-party provider. You pick the provider; your registered provider just administers the payment.</p>" +
+        "<p><strong>If you don't self-manage,</strong> your registered provider can bring me in as a subcontracted or associated provider. Ask your care manager whether they do that — many do, and it costs you nothing to ask.</p>" +
+        "<p><strong>I'm not a registered aged care provider, and I don't need to be.</strong> Allied health delivered on behalf of a registered provider is delivered by an aged care worker — the registration sits with the provider, not with me.</p>" +
+        "<p><strong>On a Restorative Care Pathway?</strong> That's a short, goal-directed block of care, and it is exactly the shape this kind of program is built for. Get in touch early — the clock starts when the pathway does.</p>"
     },
 
     medicare: {
@@ -168,6 +191,7 @@
       sub: "Find the line below that sounds most like you.",
       body:
         "<p><strong>You live with a permanent disability and have an NDIS plan</strong> → NDIS. Check whether it's self-managed or plan-managed and we're away.</p>" +
+        "<p><strong>You're over 65 with an aged care package, or you've had a My Aged Care assessment</strong> → Support at Home. Exercise physiology is a Clinical support on the service list.</p>" +
         "<p><strong>You're managing a long-term condition and see a GP regularly</strong> → ask your GP about a Chronic Disease Management plan.</p>" +
         "<p><strong>You're a veteran with a DVA card</strong> → DVA, with a D904 referral from your GP.</p>" +
         "<p><strong>You were injured at work and have an open claim</strong> → WorkCover.</p>" +

@@ -152,6 +152,23 @@
     track("checker_restart");
   });
 
+  /* ---------- Aged care / Support at Home ----------
+     Split out from the general enquiry count so the aged care line can be
+     judged on its own. Same custom dimension as everything else: lead_type. */
+  document.addEventListener("prevail:aged-care-success", function (e) {
+    var d = (e && e.detail) || {};
+    track("generate_lead", {
+      lead_type: "aged_care",
+      enquiring_as: d.enquiring_as || "not specified",
+      funding: d.funding || "not specified"
+    });
+  });
+
+  document.addEventListener("prevail:aged-care-error", function (e) {
+    var d = (e && e.detail) || {};
+    track("aged_care_error", { error_type: d.reason || "unknown" });
+  });
+
   /* ---------- Intro-call bookings ---------- */
   document.addEventListener("prevail:booking-slot", function () {
     track("booking_slot_selected");

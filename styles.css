@@ -158,6 +158,7 @@ em { font-style: italic; }
 
 /* ---------- Cards (who / services) ---------- */
 .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; }
+.cards-4 { grid-template-columns: repeat(4, 1fr); }
 .card {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 1.7rem; box-shadow: var(--shadow-sm); transition: transform .18s ease, box-shadow .22s ease, border-color .2s ease;
@@ -192,9 +193,9 @@ em { font-style: italic; }
    biased upward so the face stays in frame as the column width changes. */
 .about-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
 .about-photo-note { color: var(--muted); font-size: .9rem; text-align: center; padding: 1rem; max-width: 60%; }
-.about-copy .creds { list-style: none; margin: 1.3rem 0 0; padding: 0; }
-.about-copy .creds li { position: relative; padding-left: 1.7rem; margin-bottom: .55rem; color: var(--ink); font-weight: 500; }
-.about-copy .creds li::before { content: "✓"; position: absolute; left: 0; color: var(--brand); font-weight: 700; }
+.creds { list-style: none; margin: 1.3rem 0 0; padding: 0; }
+.creds li { position: relative; padding-left: 1.7rem; margin-bottom: .55rem; color: var(--ink); font-weight: 500; }
+.creds li::before { content: "✓"; position: absolute; left: 0; color: var(--brand); font-weight: 700; }
 
 /* ---------- Funding (deep section) ---------- */
 .section-deep { background: linear-gradient(160deg, var(--brand-deep), #0a302e); color: #d9ece7; }
@@ -204,6 +205,8 @@ em { font-style: italic; }
 .fund-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
 .fund h3 { margin: 0; }
 .fund p { color: #bcd8d1; font-size: .96rem; margin: 0; }
+.fund p strong { color: #e6f4f1; }
+.fund p a { color: #8fe0d3; text-decoration: underline; }
 .pill { font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: .28rem .6rem; border-radius: 999px; background: rgba(255,255,255,0.12); color: #cfe7e0; white-space: nowrap; }
 .pill-live { background: var(--mint-glow); color: #08302c; }
 .funding-note { margin-top: 1.6rem; color: #bcd8d1; font-size: 1rem; }
