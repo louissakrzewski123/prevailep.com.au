@@ -288,7 +288,9 @@ gzipped XML, arrive daily from every provider that receives your mail, and are
 unreadable without a parser — pointed at the inbox you actually watch they are
 pure noise. `hello+dmarc@` is still the same Workspace mailbox, so it needs no
 extra DNS authorisation, and one Gmail filter (`to:hello+dmarc@` → skip inbox,
-apply label) keeps them out of the way.
+apply label) keeps them out of the way. That filter is **live since
+2 September 2026** — imported into the `hello@` mailbox from XML, matching
+`to:hello+dmarc@`, skipping the inbox and applying a `DMARC` label.
 
 If you'd rather read them than archive them, **dmarcian** and **Postmark DMARC
 Digests** both have free tiers that turn the XML into a weekly plain-English
@@ -352,9 +354,17 @@ zero.
 
 - [x] ~~**Publish SPF and DMARC**~~ — both live and resolving since
       31 August 2026. Added in VIPControl → DNS Hosting.
-- [ ] **Send a test message and read the headers** — the only real
-      confirmation. Records resolving is necessary but not sufficient; a
-      published record that fails alignment looks identical from DNS.
+- [x] ~~**Send a test message and read the headers**~~ — done 2 September 2026.
+      Gmail reported **SPF PASS, DKIM PASS (domain `prevailep.com.au`), DMARC
+      PASS**. DKIM passing confirms *Start authentication* was clicked in Google
+      Admin — the step DNS cannot show you. Email authentication is complete.
+
+      **The test still landed in spam, and that is not an authentication
+      fault.** The message was subject "test" with an empty body, from a domain
+      with no sending history — a contentless email is a spam signal on its own,
+      regardless of how it authenticates. Reputation builds by sending real
+      mail. Don't go changing DNS records to chase this; they are correct and
+      verified.
 - [x] ~~**Publish DKIM**~~ — generated and published 31 August 2026.
 
       **Admin console note for next time:** it must be reached as
@@ -370,6 +380,14 @@ zero.
       call is the site's primary CTA, so these hours are what most visitors act
       on. A booking you have to withdraw from is a worse first impression than
       no booking at all.
+
+**Sender identity:**
+
+- [ ] **Fix the From display name.** Mail from `hello@` goes out as
+      "louis Sakrewski-Hetherington" — missing the `z`, and a lowercase first
+      name. The site spells it **Sakrzewski**-Hetherington throughout. This is
+      the name every GP and support coordinator sees. Gmail, signed in as
+      `hello@`: **Settings → Accounts → "Send mail as" → edit info**.
 
 **Content:**
 
