@@ -211,6 +211,38 @@ em { font-style: italic; }
 .pill-live { background: var(--mint-glow); color: #08302c; }
 .funding-note { margin-top: 1.6rem; color: #bcd8d1; font-size: 1rem; }
 
+/* ---------- Why mobile (deep section) ----------
+   Section-head width is capped at 640px site-wide; this band's intro carries
+   the argument, so it gets the full column back. */
+.reach-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(1.6rem, 4vw, 3rem); align-items: start; }
+.section-deep .section-head { max-width: 760px; }
+.section-intro.light { color: #bcd8d1; }
+
+.barriers { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+.barrier { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start; }
+.barrier-ico {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  color: var(--mint-glow); display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1rem; line-height: 1; margin-top: 1px;
+}
+.barrier h3 { font-size: 1.06rem; margin: 0 0 .35rem; line-height: 1.35; }
+.barrier p { color: #bcd8d1; font-size: .97rem; margin: 0; }
+
+.kit {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius); padding: clamp(1.4rem, 3vw, 1.8rem);
+}
+.kit h3 { margin: 0 0 .6rem; font-size: 1.25rem; }
+.kit-lede { color: #bcd8d1; font-size: .97rem; margin: 0 0 1.1rem; }
+.kit-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255,255,255,0.12); }
+.kit-list li {
+  position: relative; padding: .7rem 0 .7rem 1.7rem; color: #cfe7e0; font-size: .95rem;
+  border-bottom: 1px solid rgba(255,255,255,0.09);
+}
+.kit-list li::before { content: "\2713"; position: absolute; left: 0; top: .7rem; color: var(--mint-glow); font-weight: 700; }
+.kit-note { color: #a9cbc4; font-size: .92rem; margin: 1.1rem 0 0; }
+
 /* ---------- FAQ ---------- */
 .faq { border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); }
@@ -273,6 +305,7 @@ em { font-style: italic; }
   .hero-panel { justify-content: flex-start; }
   .about-grid { grid-template-columns: 1fr; }
   .cards-3, .funding-grid { grid-template-columns: repeat(2, 1fr); }
+  .reach-grid { grid-template-columns: 1fr; }
   .steps { grid-template-columns: repeat(2, 1fr); }
   .footer-inner { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }

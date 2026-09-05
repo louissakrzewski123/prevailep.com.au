@@ -33,7 +33,7 @@
         { value: "medicare",  icon: "✚", label: "Medicare",          sub: "Through my GP", result: "medicare" },
         { value: "dva",       icon: "★", label: "DVA",               sub: "Veteran — Gold or White Card", result: "dva" },
         { value: "workcover", icon: "▤", label: "WorkCover",         sub: "Injured at work", result: "workcover" },
-        { value: "private",   icon: "◎", label: "Private",           sub: "Paying for myself", result: "private" },
+        { value: "private",   icon: "◎", label: "Private",           sub: "Paying myself", result: "private" },
         { value: "unsure",    icon: "?", label: "I'm not sure yet",  sub: "Help me work it out", result: "unsure" }
       ]
     },
@@ -227,7 +227,12 @@
 
   // Move focus to the new heading so screen-reader and keyboard users are
   // told the step changed. Without this the widget silently swaps content.
+  // Skipped on the first render: nobody has interacted yet, and focusing
+  // scrolls the heading into view, which lands people on the checker
+  // instead of the top of the page.
+  var booted = false;
   function focusHeading() {
+    if (!booted) { return; }
     var h = root.querySelector("[data-focus]");
     if (h) { h.focus(); }
   }
@@ -394,4 +399,5 @@
 
   /* ---------- Go ---------- */
   renderStep("funding");
+  booted = true;   // every render from here on follows a click
 })();
