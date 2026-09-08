@@ -151,6 +151,7 @@ firing `generate_lead`:
 | `intro_call` | A booked call on `booking.html` |
 | `enquiry_form` | The `#waitlist` enquiry form on the homepage |
 | `referral` | The referral form on `for-referrers.html` |
+| `aged_care` | The Support at Home enquiry form on `support-at-home.html` |
 
 An event parameter is invisible in GA4 reports until it is registered.
 **Done 1 September 2026** — the `lead_type` custom dimension exists (Event
@@ -191,6 +192,15 @@ Correct — Australian privacy law doesn't require one, and the Privacy Act is s
 
 - **Repo must stay public.** Making it private silently disables Pages and the site 404s. GitHub Free does not support Pages on private repos.
 - **Deleting `CNAME`** drops the custom domain.
+- **Every page's nav needs the `.nav-toggle` button**, not just the `.nav-list`.
+  Below 640px `styles.css` sets `.nav-list { display: none }` and only
+  `.nav-list.open` reveals it — and `script.js` adds `.open` by wiring
+  `.nav-toggle` to `#nav-list`. A page with the list but no button therefore
+  has a nav that is **invisible on mobile with no way to open it**, and it
+  looks perfectly fine on a desktop browser, which is why it survives review.
+  `privacy.html` and `service-profile.html` both shipped this way and were
+  fixed 8 September 2026. Copy the whole `<nav class="main-nav">` block from
+  an existing page when adding a page — button, `id="nav-list"` and all.
 - **Security policy lives in the HTML, not in headers.** GitHub Pages cannot send custom headers, so the CSP from `netlify.toml` was ported into a `<meta http-equiv="Content-Security-Policy">` tag in both `index.html` and `privacy.html`. It sits directly under `<meta charset>` and **must stay there** — a meta CSP only governs content that appears *after* it in the document.
   - **If you add anything external** (analytics, a booking widget, embedded video, a new font host), it will be **blocked** until you add its domain to the policy. Symptom: the feature silently doesn't load, with a CSP violation in the browser console. Update the `content` attribute in *both* files.
   - **Still not covered:** `frame-ancestors`, `X-Frame-Options`, `X-Content-Type-Options`, and `Permissions-Policy` are header-only and cannot be set via meta. Clickjacking protection is therefore unavailable on GitHub Pages. Moving to Netlify or Cloudflare Pages would restore them via `netlify.toml`.
@@ -372,8 +382,60 @@ zero.
       that VIPControl and Chrome default to has no admin rights on the domain
       and cannot see the page.
 - [ ] **Set `p=quarantine`** once DMARC reports have shown consistent passes
-      for a fortnight — diarise it for **mid-September 2026**. Left at
-      `p=none`, DMARC observes and never protects.
+      for a fortnight — **not before 14 September 2026** (DMARC went live
+      31 August, so the fortnight ends then). Left at `p=none`, DMARC observes
+      and never protects.
+
+      **The reports have been read — 8 September 2026 — and they are clean.**
+      All four aggregate reports in the `DMARC` label were decompressed and
+      parsed. **Seven messages, zero failures, two independent reporters.**
+
+      | Window (UTC) | Reporter | Msgs | SPF | DKIM | Disposition |
+      |---|---|---|---|---|---|
+      | 31 Aug | google.com | 3 | pass | pass | none |
+      | 31 Aug | Enterprise Outlook (Microsoft) | 1 | pass | pass | none |
+      | 1 Sep | google.com | 1 | pass | pass | none |
+      | 6 Sep | google.com | 2 | pass | pass | none |
+
+      Every message came from Google Workspace egress (`209.85.220.41`, and
+      `2a00:1450:4864:20::62f` for the Microsoft-observed one). Every one was
+      **fully aligned**: `header_from` `prevailep.com.au`, DKIM `d=` the same
+      domain on selector `google`. **No unknown or unauthorised source IP
+      appears anywhere in the data** — which is the single thing `p=none` was
+      published to find out.
+
+      **The Microsoft report is the valuable one.** It records real mail
+      delivered to `ndsp.com.au` — a plan manager — passing DMARC through
+      Microsoft's corporate filter. That is precisely the audience and
+      precisely the filter that the whole exercise was about, and it passed.
+
+      **What this does and doesn't prove.** It proves there is no second
+      sender using this domain today. It does not protect against one you add
+      later: a newsletter tool, invoicing software or a practice-management
+      system that puts `hello@prevailep.com.au` in the From line will be
+      quarantined under the new policy until it is added to SPF/DKIM. Add any
+      new sender *before* it sends. Web3Forms and Cal.com are unaffected —
+      they send from their own domains with `hello@` only as reply-to, so they
+      never claim to be you and cannot fail alignment.
+
+      **Volume is the one caveat.** Seven messages over five days is thin, and
+      a sender that only fires occasionally (a monthly invoice, say) might not
+      have appeared yet. That is the argument for keeping to the 14 September
+      date rather than moving early — not any doubt about the data.
+
+      **Reading them needs the right Chrome profile.** Sessions *and*
+      extensions are per-profile. `hello@prevailep.com.au` lives in its own
+      Chrome profile, separate from the personal `louissakrzewski123@gmail.com`
+      one; requesting `/mail/u/1/` from the wrong profile silently redirects to
+      `u/0`, and `/mail/u/hello@prevailep.com.au/` returns **Temporary Error
+      (404)**. Neither failure says "wrong profile", so it's an easy hour to
+      lose. Same trap as the Admin console note above.
+
+      **Gmail will not show you the XML.** The reports are zipped, and Gmail's
+      zip preview lists the filename but won't open the file inside it — the
+      only menu item is *Copy file name*. Decompressing in the page works and
+      avoids downloading anything; note Gmail's Trusted Types policy blocks
+      `DOMParser`, so read the raw XML rather than parsing it in-page.
 - [ ] **Review Cal.com availability** — still on the default Mon–Fri 9am–5pm.
       Set it to hours you would genuinely take a call, in Australia/Brisbane.
       **Now the highest-priority item on this list:** as of 1 September 2026 the
@@ -401,9 +463,12 @@ zero.
 **Discoverability:**
 
 - [~] **Google Business Profile** — in progress as of 18 August 2026.
-- [ ] **Confirm `sitemap.xml` was submitted** in Search Console. Verification
-      itself is done (meta tag and TXT record both present); submission is a
-      separate step and can't be checked from outside.
+- [x] ~~**Confirm `sitemap.xml` was submitted** in Search Console~~ — confirmed
+      8 September 2026 from the Sitemaps screen. Submitted 11 August 2026,
+      status **Success**, last read 6 September 2026, **6 pages discovered** —
+      which matches `sitemap.xml` exactly, so nothing is being missed. Google
+      re-reads it on its own; you only resubmit if you add a page and want it
+      picked up sooner.
 - [ ] *(Optional)* Add 2–3 testimonials once you have written, de-identified consent.
 
 **Decided, not doing:**
@@ -416,6 +481,18 @@ zero.
 - **ESSA / AEP registration number is not shown** on the site.
 
 **Done:**
+
+- [x] ~~Fix the mobile nav on `privacy.html` and `service-profile.html`~~ —
+      8 September 2026. Both had a `.nav-list` with no `.nav-toggle`, so their
+      header nav was unreachable below 640px. `privacy.html` matters most: it
+      is linked from the consent checkbox on every form, so anyone reading the
+      policy on a phone before submitting a health enquiry landed on a page
+      whose only way out was the in-body "Back to home" link. Both now carry
+      the standard toggle, and `privacy.html` gained the two page links it was
+      missing (Support at Home, For referrers).
+- [x] ~~Add a success CTA to the Support at Home form~~ — 8 September 2026.
+      It was the only enquiry form that dead-ended at "thanks"; it now offers
+      the intro call, matching the homepage form.
 
 - [x] ~~Waitlist form connected.~~ Web3Forms key live in all three form pages.
 - [x] ~~Tick **Enforce HTTPS**~~ — certificate issued, `http://` 301s to `https://`.
