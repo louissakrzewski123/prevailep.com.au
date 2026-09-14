@@ -162,8 +162,24 @@ em { font-style: italic; }
 .section-eyebrow { color: var(--brand); font-weight: 600; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .6rem; }
 .section-eyebrow.light { color: var(--mint-glow); }
 .section-intro { color: var(--muted); font-size: 1.08rem; }
-.section .narrow p { color: var(--muted); font-size: 1.06rem; }
-.section .narrow h2 { color: var(--ink); }
+/* Reading colours for narrow sections. These are scoped away from
+   .section-deep deliberately: at two classes they outrank .section-deep's own
+   colour and .section-deep h2, so an unscoped version silently paints
+   near-black headings (1.02:1) and grey body text onto the dark green. That
+   shipped on the Support at Home page for a while before anyone spotted it —
+   it looks fine in the editor and only shows up on the rendered page. */
+.section:not(.section-deep) .narrow p { color: var(--muted); font-size: 1.06rem; }
+.section:not(.section-deep) .narrow h2 { color: var(--ink); }
+
+/* The dark counterpart. Same values the rest of .section-deep already uses,
+   all comfortably past AA against both ends of the gradient.
+   Body paragraphs only — :not([class]) keeps the rule off .section-eyebrow,
+   .section-intro and .funding-note, which carry their own size and colour and
+   would otherwise be flattened into body text by the same specificity trap. */
+.section-deep .narrow p:not([class]) { color: #d9ece7; font-size: 1.06rem; }
+.section-deep .narrow h2, .section-deep .narrow h3 { color: #fff; }
+.section-deep .narrow strong { color: #e6f4f1; }
+.section-deep .narrow a:not(.btn) { color: var(--mint-glow); text-decoration: underline; }
 
 /* ---------- Cards (who / services) ---------- */
 .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; }

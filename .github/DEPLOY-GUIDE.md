@@ -229,6 +229,13 @@ Correct — Australian privacy law doesn't require one, and the Privacy Act is s
 
 - **Repo must stay public.** Making it private silently disables Pages and the site 404s. GitHub Free does not support Pages on private repos.
 - **Deleting `CNAME`** drops the custom domain.
+- **`.section-deep` loses colour fights it should win.** Its own rules are one
+  class deep (`.section-deep h2`), so any two-class rule elsewhere —
+  `.section .narrow h2` was the one that bit — silently repaints dark-section
+  text in the light palette. The result is near-black on dark green at about
+  **1:1 contrast**: invisible on the page, completely normal in the source.
+  Both offenders are now scoped with `:not(.section-deep)`. If you add a
+  `.narrow`-style rule, scope it the same way.
 - **A new form needs a matching listener in `analytics.js`.** `script.js` fires
   `prevail:<data-event>-success` when a form submits; if nothing listens for
   that exact name, the form works perfectly and reports zero conversions. This
