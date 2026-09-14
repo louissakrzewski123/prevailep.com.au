@@ -169,6 +169,32 @@
     track("aged_care_error", { error_type: d.reason || "unknown" });
   });
 
+  /* ---------- Funding pages ----------
+     Each funding page carries its own enquiry form, and each is worth
+     judging on its own: the whole point of splitting the one-pager up was
+     to find out which funding stream actually produces enquiries. Same
+     custom dimension as everything else, so these land in the existing
+     lead_type breakdown next to aged_care. Registered in a loop because
+     five identical blocks is five places to forget to edit. */
+  ["ndis", "medicare", "dva", "workcover", "private"].forEach(function (name) {
+    document.addEventListener("prevail:" + name + "-success", function (e) {
+      var d = (e && e.detail) || {};
+      track("generate_lead", {
+        lead_type: name,
+        enquiring_as: d.enquiring_as || "not specified",
+        funding: d.funding || "not specified"
+      });
+    });
+
+    document.addEventListener("prevail:" + name + "-error", function (e) {
+      var d = (e && e.detail) || {};
+      track("funding_form_error", {
+        error_type: d.reason || "unknown",
+        funding_page: name
+      });
+    });
+  });
+
   /* ---------- Intro-call bookings ---------- */
   document.addEventListener("prevail:booking-slot", function () {
     track("booking_slot_selected");

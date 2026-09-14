@@ -14,6 +14,11 @@
    All copy lives in RESULTS below. Edit the strings; the flow rebuilds
    itself. If Prevail later becomes NDIS-registered, change the "ndia"
    result from a decline to a yes and drop the branch note.
+
+   Each result also names the page that explains it in full (page /
+   pageLabel). Those pages open with the same verdict, so someone who
+   lands there from a search gets the answer without doing the quiz —
+   if you change a verdict here, change it there too.
    ===================================================================== */
 (function () {
   "use strict";
@@ -83,6 +88,8 @@
 
   var RESULTS = {
     "ndis-self": {
+      page: "ndis.html",
+      pageLabel: "Read how NDIS funding works",
       tone: "yes",
       funding: "NDIS — self-managed",
       title: "Yes — you can start with Prevail directly.",
@@ -94,6 +101,8 @@
     },
 
     "ndis-plan": {
+      page: "ndis.html",
+      pageLabel: "Read how NDIS funding works",
       tone: "yes",
       funding: "NDIS — plan-managed",
       title: "Yes — and your plan manager does the paperwork.",
@@ -105,6 +114,8 @@
     },
 
     "ndis-ndia": {
+      page: "ndis.html",
+      pageLabel: "The NDIA-managed options in full",
       tone: "no",
       funding: "NDIS — NDIA-managed",
       title: "Not right now — but there's a straightforward path.",
@@ -117,6 +128,8 @@
     },
 
     "ndis-unsure": {
+      page: "ndis.html",
+      pageLabel: "Read how NDIS funding works",
       tone: "maybe",
       funding: "Not sure yet",
       title: "Easy to check — about thirty seconds.",
@@ -129,6 +142,8 @@
     },
 
     agedcare: {
+      page: "support-at-home.html",
+      pageLabel: "Read the Support at Home page",
       tone: "yes",
       funding: "Support at Home (aged care)",
       title: "Yes — and there are two ways to arrange it.",
@@ -142,6 +157,8 @@
     },
 
     medicare: {
+      page: "medicare.html",
+      pageLabel: "Read how Medicare care plans work",
       tone: "yes",
       funding: "Medicare (GP care plan)",
       title: "Yes — with a referral from your GP.",
@@ -153,6 +170,8 @@
     },
 
     dva: {
+      page: "dva.html",
+      pageLabel: "Read the DVA page",
       tone: "yes",
       funding: "DVA",
       title: "Yes — and typically at no cost to you.",
@@ -164,6 +183,8 @@
     },
 
     workcover: {
+      page: "workcover.html",
+      pageLabel: "Read how WorkCover referrals work",
       tone: "maybe",
       funding: "WorkCover",
       title: "Usually yes — once your claim is approved.",
@@ -175,6 +196,8 @@
     },
 
     private: {
+      page: "private.html",
+      pageLabel: "Read about private sessions",
       tone: "yes",
       funding: "Private",
       title: "Yes — no referral, no approvals, no waiting.",
@@ -190,12 +213,12 @@
       title: "That's the most common answer. Let's narrow it down.",
       sub: "Find the line below that sounds most like you.",
       body:
-        "<p><strong>You live with a permanent disability and have an NDIS plan</strong> → NDIS. Check whether it's self-managed or plan-managed and we're away.</p>" +
-        "<p><strong>You're over 65 with an aged care package, or you've had a My Aged Care assessment</strong> → Support at Home. Exercise physiology is a Clinical support on the service list.</p>" +
-        "<p><strong>You're managing a long-term condition and see a GP regularly</strong> → ask your GP about a Chronic Disease Management plan.</p>" +
-        "<p><strong>You're a veteran with a DVA card</strong> → DVA, with a D904 referral from your GP.</p>" +
-        "<p><strong>You were injured at work and have an open claim</strong> → WorkCover.</p>" +
-        "<p><strong>None of the above</strong> → private. No referral needed, and you can start whenever you like.</p>" +
+        "<p><strong>You live with a permanent disability and have an NDIS plan</strong> → <a href=\"ndis.html\">NDIS</a>. Check whether it's self-managed or plan-managed and we're away.</p>" +
+        "<p><strong>You're over 65 with an aged care package, or you've had a My Aged Care assessment</strong> → <a href=\"support-at-home.html\">Support at Home</a>. Exercise physiology is a Clinical support on the service list.</p>" +
+        "<p><strong>You're managing a long-term condition and see a GP regularly</strong> → ask your GP about a <a href=\"medicare.html\">Chronic Disease Management plan</a>.</p>" +
+        "<p><strong>You're a veteran with a DVA card</strong> → <a href=\"dva.html\">DVA</a>, with a D904 referral from your GP.</p>" +
+        "<p><strong>You were injured at work and have an open claim</strong> → <a href=\"workcover.html\">WorkCover</a>.</p>" +
+        "<p><strong>None of the above</strong> → <a href=\"private.html\">private</a>. No referral needed, and you can start whenever you like.</p>" +
         "<p>Still stuck? That's genuinely fine — put it in the enquiry form and I'll work it out with you. Sorting out funding is part of the job.</p>"
     }
   };
@@ -292,6 +315,10 @@
                 '<a class="btn btn-primary" href="booking.html">Book a free 15-min chat</a>' +
                 '<a class="btn btn-ghost" href="#waitlist" data-prefill>Send an enquiry</a>' +
               '</div>';
+    if (r.page) {
+      html += '<p class="verdict-more"><a href="' + esc(r.page) + '">' +
+                esc(r.pageLabel) + ' &rarr;</a></p>';
+    }
     html +=   '<button type="button" class="checker-back" data-restart>← Start over</button>';
     html +=   '<p class="checker-disclaimer">This is general information to help you get oriented, not financial or clinical advice. Funding rules change and every plan is different — always check your own plan or ask your plan manager, and I\'m happy to help you do that.</p>';
     html += '</div>';

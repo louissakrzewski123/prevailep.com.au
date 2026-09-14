@@ -15,6 +15,45 @@
 (function () {
   "use strict";
 
+  /* ---------- Legacy anchor rescue ----------
+     The one-page site's sections now live on their own pages, but links to
+     index.html#services and friends are already out there — in emails, in
+     referral packs, in anything anyone has bookmarked. Forward them rather
+     than dropping people at the top of the homepage wondering why their
+     link did nothing. Only fires when the id genuinely isn't on this page,
+     so how-it-works.html (which owns all of these) is unaffected. */
+  var MOVED = {
+    "#what":     "how-it-works.html#what",
+    "#who":      "how-it-works.html#who",
+    "#services": "how-it-works.html#services",
+    "#mobile":   "how-it-works.html#mobile",
+    "#how":      "how-it-works.html#how",
+    "#weeks":    "how-it-works.html#weeks",
+    "#faq":      "how-it-works.html#faq"
+  };
+  var landedOn = window.location.hash;
+  if (landedOn && Object.prototype.hasOwnProperty.call(MOVED, landedOn) &&
+      !document.getElementById(landedOn.slice(1))) {
+    window.location.replace(MOVED[landedOn]);
+    return;
+  }
+
+  /* ---------- Cross-page anchor settling ----------
+     These pages are long and their web fonts land late, so Chrome's own
+     fragment scroll routinely gives up: by the time the target has its
+     final position the browser has already stopped trying, and the visitor
+     arrives at the top of a page wondering where the section went. Re-apply
+     it after load — but only if nobody has scrolled in the meantime, so we
+     never yank the page out from under someone. */
+  var target = window.location.hash.length > 1
+    ? document.getElementById(window.location.hash.slice(1))
+    : null;
+  if (target) {
+    window.addEventListener("load", function () {
+      if (window.pageYOffset < 2) { target.scrollIntoView(); }
+    });
+  }
+
   /* ---------- Footer year ---------- */
   var yearEl = document.getElementById("year");
   if (yearEl) { yearEl.textContent = new Date().getFullYear(); }

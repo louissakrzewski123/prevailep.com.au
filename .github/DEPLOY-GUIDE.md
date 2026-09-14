@@ -18,9 +18,23 @@ Internal notes. This file lives in `.github/` so GitHub Pages does **not** publi
 
 ## What's in this folder
 
+The site is a **hub and spoke**: the homepage sorts people by funding, and each
+funding stream has its own page. Nothing is duplicated between them — if a fact
+belongs to one funding body, it lives on that body's page and nowhere else.
+
 | File | What it is |
 |------|------------|
-| `index.html` | The homepage (hero, services, funding, FAQ, enquiry form) |
+| `index.html` | **The router.** Hero + funding checker, six funding cards, short proof, About, enquiry form. Deliberately short — it exists to send people somewhere, not to explain everything |
+| `ndis.html` | NDIS — self-, plan- and NDIA-managed |
+| `support-at-home.html` | Aged care, incl. notes for care managers |
+| `medicare.html` | GP Chronic Disease Management plans |
+| `dva.html` | Gold and White Card, D904 referrals |
+| `workcover.html` | Accepted claims, return-to-work programs |
+| `private.html` | No referral, health-fund rebates |
+| `how-it-works.html` | The long-form story: what an AEP is, why sessions happen in your home, the kit, first four weeks, general FAQ |
+| `for-referrers.html` | Support coordinators — commitments, coverage, referral form |
+| `service-profile.html` | One-page printable profile for referrers' files |
+| `booking.html` | Intro-call booking (Cal.com) |
 | `privacy.html` | Privacy policy page |
 | `styles.css` | All the styling / design |
 | `script.js` | Mobile menu + enquiry/referral form logic, incl. the success-message CTA |
@@ -32,7 +46,20 @@ Internal notes. This file lives in `.github/` so GitHub Pages does **not** publi
 | `.nojekyll` | Stops GitHub running Jekyll over the files. **Don't delete it** — without it, anything starting with `_` silently stops being served |
 | `netlify.toml` | Left over from the old Netlify plan. Does nothing on GitHub Pages. Kept only as a fallback if hosting ever moves |
 
-You only ever **edit `index.html`** for content changes.
+**Where does a change go?** If it's about *paying* for sessions, it belongs on
+that funding body's page. If it's about *what happens in a session*, it belongs
+on `how-it-works.html`. The homepage only changes when the set of funding
+options changes.
+
+Three things are generated from a single source and must not be hand-edited
+out of step:
+
+- **The funding checker's verdicts** (`checker.js`, `RESULTS`) are mirrored by
+  the verdict block at the top of each funding page. Change one, change both.
+- **Each page's FAQ** appears twice — as visible `<details>` and as
+  `FAQPage` JSON-LD in the `<head>`. Google flags a mismatch between them.
+- **`analytics.js` listens for one event name per form.** A new form with a new
+  `data-event` value fires nothing until a listener is added for it.
 
 ---
 
@@ -152,6 +179,16 @@ firing `generate_lead`:
 | `enquiry_form` | The `#waitlist` enquiry form on the homepage |
 | `referral` | The referral form on `for-referrers.html` |
 | `aged_care` | The Support at Home enquiry form on `support-at-home.html` |
+| `ndis` | The enquiry form on `ndis.html` |
+| `medicare` | The enquiry form on `medicare.html` |
+| `dva` | The enquiry form on `dva.html` |
+| `workcover` | The enquiry form on `workcover.html` |
+| `private` | The enquiry form on `private.html` |
+
+The five funding-page values need **no new GA4 setup** — the `lead_type` custom
+dimension already exists, and new values simply start appearing in it. They are
+the point of the hub-and-spoke split: this breakdown is what tells you which
+funding stream actually produces enquiries.
 
 An event parameter is invisible in GA4 reports until it is registered.
 **Done 1 September 2026** — the `lead_type` custom dimension exists (Event
@@ -192,6 +229,13 @@ Correct — Australian privacy law doesn't require one, and the Privacy Act is s
 
 - **Repo must stay public.** Making it private silently disables Pages and the site 404s. GitHub Free does not support Pages on private repos.
 - **Deleting `CNAME`** drops the custom domain.
+- **A new form needs a matching listener in `analytics.js`.** `script.js` fires
+  `prevail:<data-event>-success` when a form submits; if nothing listens for
+  that exact name, the form works perfectly and reports zero conversions. This
+  fails silently and looks like "nobody is enquiring".
+- **Old `index.html#section` links are forwarded, not fixed.** `script.js` maps
+  the one-pager's anchors (`#services`, `#mobile`, `#faq`, …) onto
+  `how-it-works.html`. If you rename a section there, update that map too.
 - **Every page's nav needs the `.nav-toggle` button**, not just the `.nav-list`.
   Below 640px `styles.css` sets `.nav-list { display: none }` and only
   `.nav-list.open` reveals it — and `script.js` adds `.open` by wiring
