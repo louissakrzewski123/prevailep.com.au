@@ -564,7 +564,7 @@ zero.
       destination now agree.
 - [x] ~~Add a service address to the structured data~~ — Paddington QLD 4064,
       as a `PostalAddress` plus a `GeoCircle` `areaServed`.
-- [x] ~~Trim the suburb list in `for-referrers.html`~~ — now a 12 km radius from
+- [x] ~~Trim the suburb list in `for-referrers.html`~~ — now a 15 km radius from
       Paddington. See *Service area* below.
 - [x] ~~Verify the site in Google Search Console~~ — meta tag in `index.html`
       plus a TXT record on the domain.
@@ -573,7 +573,7 @@ zero.
 
 ## Service area
 
-The advertised area is **roughly a 12 km radius from Paddington 4064**. Before
+The advertised area is **roughly a 15 km radius from Paddington 4064**. Before
 that was set, the site claimed Brisbane *and* Logan, Redlands, Ipswich and
 Moreton Bay — a far larger area than could actually be serviced, and the kind of
 claim that produces a booking you have to withdraw from.
@@ -582,13 +582,13 @@ It is stated in **four places that must move together**:
 
 | Where | What it says |
 |-------|--------------|
-| `index.html` structured data | `areaServed` as a `GeoCircle` — midpoint −27.4606, 152.9963, `geoRadius` 12000 (metres) |
+| `index.html` structured data | `areaServed` as a `GeoCircle` — midpoint −27.4606, 152.9963, `geoRadius` 15000 (metres) |
 | `index.html` FAQ | Both the visible answer **and** its mirror in the `FAQPage` JSON-LD |
 | `for-referrers.html` | Section intro plus the four-column suburb grid |
 | `service-profile.html` | The Coverage block |
 
 Footers and meta descriptions across all pages also carry the short form
-("within about 12 km of Paddington"). Grep for `Paddington` before changing the
+("within about 15 km of Paddington"). Grep for `Paddington` before changing the
 radius and you'll find every one of them.
 
 **The suburb grid is illustrative, not exhaustive** — that's stated in the copy,
